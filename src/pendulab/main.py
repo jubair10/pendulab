@@ -1,8 +1,15 @@
 import pyglet
-import numpy as np
+from physics import update_physics, get_position_velocity, reset_physics, settings
 
 
-fps=60
+
+# settings
+
+SCALE = 60
+
+PIVOT = (400, 500)
+
+fps=120
 
 window = pyglet.window.Window(
     800, 600, "Pendulab",
@@ -10,44 +17,32 @@ window = pyglet.window.Window(
 )
 
 
+
 batch = pyglet.graphics.Batch()
 
 rod = pyglet.shapes.Line(
-    x=400, y=500, x2=400, y2=200,
+    *PIVOT, *PIVOT,
     thickness=5, color=(255, 100, 100, 255),
     batch=batch
 )
 
 bob = pyglet.shapes.Circle(
-    x=400, y=200, radius=20,
+    *PIVOT, radius=20,
     color=(100, 255, 100, 255),
     batch=batch
 )
 
-angle = 0
-angular_velocity = 10.0
+# Initialize and Update physics
+reset_physics()
 
-rod_pivot = pyglet.math.Vec3(rod.x, rod.y, 0)
-
-rod_length = np.linalg.norm(pyglet.math.Vec3(rod.x2, rod.y2, 0) - rod_pivot)
 
 def update(dt):
-    global angle
-    angle += angular_velocity * dt
-
-    rot_mat = pyglet.math.Mat3().rotate(angle)
+    update_physics(dt)
     
-    rod_pos = pyglet.math.Vec3(0, -rod_length, 0)
-    rod_pos = rot_mat @ rod_pos
-    end_pos = rod_pivot + rod_pos
-
-    rod.x2 = end_pos.x
-    rod.y2 = end_pos.y
-    bob.x = end_pos.x
-    bob.y = end_pos.y
-
-    # print(rod_pos)
-    # print(dt)
+    (x, y), _ = get_position_velocity()
+    bx, by = PIVOT[0] + x * SCALE, PIVOT[1] + y * SCALE
+    rod.x2, rod.y2 = bx, by
+    bob.x, bob.y = bx, by
 
 pyglet.clock.schedule_interval(update, 1/fps)
 
