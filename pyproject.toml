@@ -7,7 +7,7 @@ authors = [
     { name = "Jubair", email = "al.nahiyan40@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = ["pyglet", "numpy"]
 
 [project.scripts]
 pendulab = "pendulab:main"
