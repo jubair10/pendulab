@@ -55,6 +55,10 @@ cd pendulab
 uv sync
 uv run pendulab
 ```
-
+or 
+PyInstaller Build
+```
+uv run --with pyinstaller pyinstaller --onefile --name pendulab --add-data "src/pendulab/assets;pendulab/assets" run.py
+```
 
 [Formulas and Glossary](docs/Formulaes%20and%20Glossary.md)
