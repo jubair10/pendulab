@@ -1,7 +1,7 @@
 # Pendulab
 
 
-A simple pendulum simulation based on numerical integration in Python and Pyglet. It integrates equations of motion with velocity verlet and shows the angle, angular velocity, emergies live
+A simple pendulum simulation based on numerical integration in Python and Pyglet. It integrates equations of motion with velocity verlet and shows the angle, angular velocity, energies live
 
 ![Demo](docs/demo.gif)
 
