@@ -10,6 +10,7 @@ def reset_physics(settings) -> None:
     settings["theta"] = settings["theta0_deg"]
     settings["omega"] = 0.0
     settings["alpha"] = get_alpha(settings["theta"], settings["g"], settings["L"])
+    settings["period"] = None
 
 
 def update_physics(dt: float, settings: dict) -> dict:
@@ -32,8 +33,3 @@ def update_physics(dt: float, settings: dict) -> dict:
 
 
 
-
-# reset_physics()
-# for _ in range(120 * 100):
-#     update_physics(1 / 120)
-# print(settings["theta"])

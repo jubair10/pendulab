@@ -1,21 +1,28 @@
 import pyglet
 from .physics import update_physics, reset_physics
 import numpy as np
+import argparse
+from collections import deque
+import pathlib
 
+parser = argparse.ArgumentParser(description="Pendulab - 2d pendulum simulation")
+
+parser.add_argument("-theta", help="Initial theta of the pendulum", type=float, default=90)
+parser.add_argument("-m", help="Mass of the bob min(m, 10L)", type=int, default=20)
+parser.add_argument("-g", help="Gravitational Acceleration", type=float, default=9.81)
+parser.add_argument("-l", help="Length from pivot to the ball's midpoint", type=float, default=4)
+
+args = parser.parse_args()
 
 # settings
-
 settings = {
-    "M": 0,
-    "m": 20.0,
-    "L": 4,
-    "g": 9.8,
-    "theta0_deg": np.radians(90.0), # it must be in radian
-    "alpha": 0,
-    "omega": 0.0,
+    "m": args.m if args.m < 10*args.l else 10*args.l,
+    "L": args.l,
+    "g": args.g,
+    "theta0_deg": np.radians(args.theta), # it must be in radian
     "pivot": (370, 535),
-    "scale": 60,
-}       
+    "scale": 30,
+}
 
 
 fps=120
@@ -26,17 +33,18 @@ stopped = False
 batch = pyglet.graphics.Batch()
 
 # for anti aliasing. maybe it's doing anti-aliasing
-config = pyglet.gl.Config(double_buffer=True, sample_buffers=1, samples=8, depth_size=12)
+config = pyglet.gl.Config(double_buffer=True, sample_buffers=1, samples=4, depth_size=8)
 window = pyglet.window.Window(
     WIDTH, HEIGHT, "Pendulab", config=config
 )
 # without a background the simulation wouldn't look good 🙂
-bg_image = pyglet.image.load("assets/background.png")
+
+bg_image = pyglet.image.load(pathlib.Path(__file__).parent / "assets" / "background.png")
 bg_sprite = pyglet.sprite.Sprite(img=bg_image, x=0, y=0, batch=batch)
 
 
 bob = pyglet.shapes.Circle(
-    *settings["pivot"], radius=settings["m"] * 2,
+    *settings["pivot"], radius=settings["m"] * 30/settings["scale"],
     color=(214, 177, 89, 255),
     batch=batch
 )
@@ -55,7 +63,7 @@ document.set_style(0, len(document.text), dict(
     color=(255, 255, 255, 255),
     background_color=(20, 20, 20, 180)  
 ))
-layout = pyglet.text.layout.TextLayout(document,x=window.width // 15, y=window.height - 25, width=window.width * (1-1//15), anchor_y="top", multiline=True, batch=batch)
+layout = pyglet.text.layout.TextLayout(document,x=window.width // 25, y=window.height - 25, width=window.width * (1-1//15), anchor_y="top", multiline=True, batch=batch)
 
 # Initialize and Update physics
 reset_physics(settings=settings)
@@ -64,7 +72,8 @@ reset_physics(settings=settings)
 sim_time = 0
 crossings = []
 prev_theta = settings["theta"]
-energies = []
+energies = deque(maxlen=100)
+del_time = 0 # for text buffering to reduce rendering everyframe
 
 def update(dt):
     global sim_time, prev_theta
@@ -77,11 +86,12 @@ def update(dt):
         crossings.append(sim_time)
         if len(crossings) > 1:
             print(f"period: {crossings[-1] - crossings[-2]:.3f}s")
+            settings["period"] = crossings[-1] - crossings[-2]
     prev_theta = settings["theta"]
 
 
     energies.append(settings["E_total"]) # seems like it was unnecessary. i'll keep it though
-    layout.document.text = f"Pendulab - Physics Simulation\nTheta: {(settings['theta']*180/np.pi):.2f} deg\nOmega: {settings['omega']:.2f} rad/s\nAlpha: {settings['alpha']:.2f} rad/s²\nE_p: {settings['E_p']:.2f} J\nE_k: {settings['E_k']:.2f} J\nE_total: {settings['E_total']:.5f} J ± {np.std(energies):.5f}\nR to reset ~ Space to Pause/Resume"
+    layout.document.text = f"Pendulab - Physics Simulation\nTime: {sim_time:.2f}s\nTheta: {(settings['theta']*180/np.pi):.2f} deg\nOmega: {settings['omega']:.2f} rad/s\nAlpha: {settings['alpha']:.2f} rad/s²\nE_p: {settings['E_p']:.2f} J\nE_k: {settings['E_k']:.2f} J\nE_total: {settings['E_total']:.2f} J ± {np.std(energies):.3f}{f"\nPeriod: {settings['period']:.3f}s" if settings['period'] else ""}\nR to reset ~ Space to Pause/Resume"
 
     bx, by = settings["pivot"][0] + settings["position"][0] * settings["scale"], settings["pivot"][1] + settings["position"][1] * settings["scale"]
     rod.x2, rod.y2 = bob.x, bob.y = bx, by
