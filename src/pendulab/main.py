@@ -81,7 +81,7 @@ def update(dt):
 
     energies.append(settings["E_total"])
 
-    layout.document.text = f"Pendulab - Physics Simulation\nTheta: {(settings['theta']*180/np.pi):.2f} deg\nOmega: {settings['omega']:.2f} rad/s\nAlpha: {settings['alpha']:.2f} rad/s²\nE_p: {settings['E_p']:.2f} J\nE_k: {settings['E_k']:.2f} J\nE_total: {settings['E_total']:.5f} J ± {np.std(energies):.5f}"
+    layout.document.text = f"Pendulab - Physics Simulation\nTheta: {(settings['theta']*180/np.pi):.2f} deg\nOmega: {settings['omega']:.2f} rad/s\nAlpha: {settings['alpha']:.2f} rad/s²\nE_p: {settings['E_p']:.2f} J\nE_k: {settings['E_k']:.2f} J\nE_total: {settings['E_total']:.5f} J ± {np.std(energies):.5f}\nR to reset ~ Space to Pause/Resume"
 
     bx, by = settings["pivot"][0] + settings["position"][0] * settings["scale"], settings["pivot"][1] + settings["position"][1] * settings["scale"]
     rod.x2, rod.y2 = bx, by
